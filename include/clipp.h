@@ -5150,14 +5150,12 @@ private:
     //-----------------------------------------------------
     void clean_miss_candidates_for(const dfs_traverser& match)
     {
-        auto i = std::find_if(missCand_.rbegin(), missCand_.rend(),
-            [&](const miss_candidate& m) {
-                return &(*m.pos) == &(*match);
-            });
-
-        if(i != missCand_.rend()) {
-            missCand_.erase(prev(i.base()));
-        }
+        missCand_.erase(
+            std::remove_if(missCand_.begin(), missCand_.end(),
+                [&](const miss_candidate& m) {
+                    return &(*m.pos) == &(*match);
+                }),
+            missCand_.end());
     }
 
     //-----------------------------------------------------
@@ -5208,7 +5206,13 @@ private:
                     [&,this](const dfs_traverser& pos) {
                         //only add candidates within repeat group
                         if(newRepGroup == pos.innermost_repeat_group()) {
-                            missCand_.emplace_back(pos, index_, true);
+                            if(std::find_if(missCand_.begin(), missCand_.end(),
+                                [&](const miss_candidate& c){
+                                    return &(*c.pos) == &(*pos);
+                                }) == missCand_.end())
+                            {
+                                missCand_.emplace_back(pos, index_, true);
+                            }
                         }
                     });
             }
