@@ -47,6 +47,9 @@
 #include <iterator>
 #include <functional>
 #include <unordered_set>
+#ifndef _WIN32
+#include <sys/stat.h>
+#endif
 
 /*************************************************************************//**
  *
